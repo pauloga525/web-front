@@ -3,27 +3,27 @@
     <div class="flex items-center gap-2">
       <button 
         (click)="goBack()" 
-        class="inline-flex items-center gap-1 text-gray-700 dark:text-gray-300 hover:text-yellow-400 transition-colors font-medium text-sm hover:bg-transparent focus:bg-transparent active:bg-transparent"
+        class="shrink-0 inline-flex items-center gap-1 text-gray-700 dark:text-gray-300 hover:text-yellow-400 transition-colors font-medium text-sm hover:bg-transparent focus:bg-transparent active:bg-transparent"
       >
         <span class="material-icons text-lg">arrow_back</span>
         Volver
       </button>
       
-      <div class="flex items-center gap-2 ml-4 border-l border-gray-300 dark:border-gray-600 pl-4">
+      <div class="flex min-w-0 items-center gap-2 ml-3 sm:ml-4 border-l border-gray-300 dark:border-gray-600 pl-3 sm:pl-4">
         @for (breadcrumb of breadcrumbs; track breadcrumb.label) {
-          <div class="flex items-center gap-2">
+          <div class="flex min-w-0 items-center gap-2" [class.shrink-0]="!$last">
             @if ($index > 0) {
               <span class="text-gray-400 dark:text-gray-500">/</span>
             }
             @if (breadcrumb.path) {
               <a 
                 [routerLink]="breadcrumb.path"
-                class="text-gray-600 dark:text-gray-300 hover:text-yellow-400 transition-colors text-sm"
+                class="truncate text-gray-600 dark:text-gray-300 hover:text-yellow-400 transition-colors text-sm"
               >
                 {{ breadcrumb.label }}
               </a>
             } @else {
-              <span class="text-gray-600 dark:text-gray-300 text-sm font-medium">
+              <span class="truncate text-gray-600 dark:text-gray-300 text-sm font-medium" [title]="breadcrumb.label">
                 {{ breadcrumb.label }}
               </span>
             }

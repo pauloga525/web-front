@@ -169,6 +169,7 @@
 .ts-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
   background: #002f6c;
@@ -196,8 +197,13 @@
 }
 
 @media (max-width: 768px) {
+  /* En móvil el alto crece con el contenido: con 300px fijos la descripción
+     larga se salía del hero y el botón "Ver Video" quedaba encima de la sección siguiente. */
   .ts-hero {
-    height: 300px;
+    height: auto;
+    min-height: 300px;
+    padding: 2.5rem 0;
+    margin-bottom: 2rem;
   }
 
   .ts-section-title {
