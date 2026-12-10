@@ -146,7 +146,9 @@ export class SpecialtyDetailComponent implements OnInit, OnDestroy {
     event.preventDefault();
     const el = document.getElementById(id);
     if (el) {
-      const headerOffset = 120; // margen extra para que el título sea visible
+      // Alto del header fijo (lo publica el header en --alto-header) + margen para que el título se vea.
+      const altoHeader = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alto-header')) || 97;
+      const headerOffset = altoHeader + 16;
       const top = el.getBoundingClientRect().top + window.scrollY - headerOffset;
       window.scrollTo({ top, behavior: 'smooth' });
     }

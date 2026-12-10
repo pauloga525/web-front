@@ -17,7 +17,7 @@
     <!-- Índice -->
     @if (secciones.length > 1) {
       <nav aria-label="Contenido de la página" class="hidden lg:block">
-        <div class="sticky top-28">
+        <div class="sticky top-[calc(var(--alto-header)+2rem)]">
           <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">En esta página</p>
           <ul class="space-y-2.5 border-l border-gray-200">
             @for (s of secciones; track s.id) {
@@ -40,7 +40,7 @@
       @for (b of bloques; track $index) {
         @switch (b.tipo) {
           @case ('h2') {
-            <h2 [id]="b.id" class="scroll-mt-28 font-barlow text-2xl font-bold text-secondary mt-12 mb-3 first:mt-0 text-balance">{{ b.texto }}</h2>
+            <h2 [id]="b.id" class="font-barlow text-2xl font-bold text-secondary mt-12 mb-3 first:mt-0 text-balance">{{ b.texto }}</h2>
           }
           @case ('p') {
             <p class="mb-5">

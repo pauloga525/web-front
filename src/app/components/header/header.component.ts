@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -17,7 +17,37 @@ interface NavItem {
   submenu?: NavSubItem[];
 }
 
+type EfectoAcceso =
+  | 'ninguno' | 'brillo' | 'latido' | 'rebote'
+  | 'pulso' | 'sacudida' | 'flotar' | 'resplandor' | 'giro' | 'campana';
+
+/** Un botón de la barra de accesos (botón adicional, Portal Académico, Aula Virtual). Se edita en el admin. */
+interface AccesoConfig {
+  activo: boolean;
+  texto: string;
+  url: string;
+  icono?: string;
+  descripcion?: string;
+  efecto?: EfectoAcceso;
+}
+
+/** Acceso ya listo para pintar. */
+interface AccesoVista extends AccesoConfig {
+  clave: 'extra' | 'portal' | 'aula';
+  destacado: boolean;
+  interno: boolean;
+}
+
+const PORTAL_DEFAULT: AccesoConfig = {
+  activo: true, texto: 'Portal Académico', url: 'https://www.academico.uets.edu.ec/',
+  icono: 'apps', descripcion: 'Planificación, solicitudes, tutorías', efecto: 'ninguno',
+};
+
 interface SiteHeaderConfig {
+  botonExtra?: AccesoConfig;
+  portalAcademico?: AccesoConfig;
+  /** Nuevo formato del botón Aula Virtual; si no existe se usan aulaVirtualLabel/aulaVirtualUrl. */
+  aulaVirtual?: AccesoConfig;
   logoUrl: string;
   logoAlt: string;
   faviconUrl?: string;
@@ -80,19 +110,50 @@ const DEFAULT_HEADER_CONFIG: SiteHeaderConfig = {
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   currentRoute = '';
   openDropdowns = new Set<number>();
   isMobileMenuOpen = false;
   openMobileDropdowns = new Set<number>();
   config: SiteHeaderConfig = DEFAULT_HEADER_CONFIG;
-  /** Botón fijo junto a Aula Virtual: acceso a planificación curricular, solicitudes, tutorías... */
-  readonly sistemaUetsUrl = 'https://www.academico.uets.edu.ec/';
-  readonly sistemaUetsLabel = 'Portal Académico';
   private readonly document = inject(DOCUMENT);
+
+  @ViewChild('zonaFija') private zonaFija?: ElementRef<HTMLElement>;
+  @ViewChild('fila') private fila?: ElementRef<HTMLElement>;
+  @ViewChild('barra') private barra?: ElementRef<HTMLElement>;
+  private observador?: ResizeObserver;
 
   get navItems(): NavItem[] {
     return this.config.navItems?.length ? this.config.navItems : DEFAULT_HEADER_CONFIG.navItems;
+  }
+
+  /** Botones de la barra de accesos, en orden, solo los activos con texto y enlace. */
+  accesos: AccesoVista[] = [];
+
+  private armarAccesos(): void {
+    const c = this.config;
+    const aulaLegado: AccesoConfig = {
+      activo: true,
+      texto: c.aulaVirtualLabel || 'Aula Virtual',
+      url: c.aulaVirtualUrl || 'https://edu.esemtia.com/LoginEsemtia.aspx',
+      icono: 'computer', descripcion: '', efecto: 'brillo',
+    };
+    const lista: [AccesoVista['clave'], AccesoConfig | undefined, boolean][] = [
+      // Mismo efecto por defecto que el admin para configs guardadas antes de existir el campo.
+      ['extra', c.botonExtra ? { efecto: 'latido', ...c.botonExtra } : undefined, false],
+      ['portal', { ...PORTAL_DEFAULT, ...(c.portalAcademico ?? {}) }, false],
+      ['aula', { ...aulaLegado, ...(c.aulaVirtual ?? {}) }, true],
+    ];
+    this.accesos = lista
+      .filter(([, b]) => !!b?.activo && !!b.texto?.trim() && !!b.url?.trim())
+      .map(([clave, b, destacado]) => ({
+        ...b!, clave, destacado,
+        url: b!.url.trim(),
+        icono: b!.icono || 'link',
+        efecto: b!.efecto || 'ninguno',
+        // "/ruta" = página de este sitio; lo demás se abre en otra pestaña.
+        interno: /^\/(?!\/)/.test(b!.url.trim()),
+      }));
   }
 
   get logoUrl(): string {
@@ -106,8 +167,10 @@ export class HeaderComponent implements OnInit {
 
   ngOnInit() {
     this.currentRoute = this.router.url;
+    this.armarAccesos();
     this.configPublica.get<SiteHeaderConfig>('site_header', DEFAULT_HEADER_CONFIG).subscribe(config => {
       this.config = { ...DEFAULT_HEADER_CONFIG, ...config };
+      this.armarAccesos();
       this.aplicarFavicon();
     });
 
@@ -117,6 +180,32 @@ export class HeaderComponent implements OnInit {
         this.currentRoute = event.urlAfterRedirects;
         this.closeDropdown();
       });
+  }
+
+  ngAfterViewInit(): void {
+    if (typeof ResizeObserver === 'undefined' || !this.zonaFija) return;
+    // La zona fija cambia de alto al cargar la franja, al cambiar de tamaño la ventana
+    // o al abrir el menú del celular; se recalcula en cada caso.
+    this.observador = new ResizeObserver(() => this.publicarAltoHeader());
+    this.observador.observe(this.zonaFija.nativeElement);
+    this.publicarAltoHeader();
+  }
+
+  ngOnDestroy(): void {
+    this.observador?.disconnect();
+  }
+
+  /**
+   * Publica en --alto-header cuánto ocupa arriba lo que queda fijo (franja + fila del logo y menú),
+   * sin contar el menú desplegado del celular. Lo usan las barras sticky y los saltos a secciones.
+   */
+  private publicarAltoHeader(): void {
+    const fila = this.fila?.nativeElement;
+    if (!fila) return;
+    const barra = this.barra?.nativeElement.offsetHeight ?? 0;
+    const borde = 1; // border-b del <header>
+    const alto = barra + fila.offsetHeight + borde;
+    this.document.documentElement.style.setProperty('--alto-header', `${alto}px`);
   }
 
   /** Pone en la pestaña el favicon configurado en el admin (o el logo si no hay favicon). */

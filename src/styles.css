@@ -19,3 +19,14 @@
     @apply font-barlow;
   }
 }
+
+
+/* Alto de la zona fija de arriba (franja de accesos + header). El header lo mide y lo
+   actualiza en vivo; estos valores solo cubren el primer pintado. */
+:root { --alto-header: 65px; }
+@media (min-width: 640px)  { :root { --alto-header: 81px; } }
+@media (min-width: 1024px) { :root { --alto-header: 97px; } }
+@media (min-width: 1280px) { :root { --alto-header: 161px; } }
+
+/* Los saltos a secciones (#ancla, scrollIntoView) dejan el título visible bajo el header fijo. */
+html { scroll-padding-top: calc(var(--alto-header) + 16px); }

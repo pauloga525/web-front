@@ -35,3 +35,217 @@ a:focus {
   outline-offset: 2px;
 }
 
+
+
+/* ───────────── Accesos del header (barra superior y menú móvil) ─────────────
+   Efectos elegibles en el admin por botón: ninguno, brillo, latido, rebote.
+   Solo transform/opacity; hover solo con mouse; todo se apaga con reduced motion. */
+
+.acceso {
+  position: relative;
+  isolation: isolate;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.acceso-icono {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.barra-accesos .acceso:not(.acceso-destacado) .acceso-icono {
+  color: #F4B400;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .acceso:hover { transform: translateY(-1px); }
+  .acceso:hover .acceso-icono { transform: scale(1.12) rotate(-6deg); }
+}
+
+.acceso:active { transform: scale(0.97); }
+
+/* Entrada escalonada al cargar la página (una sola vez). */
+.acceso-entra {
+  animation: acceso-entra 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 150ms);
+}
+
+@keyframes acceso-entra {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+/* Brillo: un reflejo cruza el botón cada ~5 s. */
+.efecto-brillo { overflow: hidden; }
+
+.efecto-brillo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.6) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: acceso-brillo 5s cubic-bezier(0.77, 0, 0.175, 1) 1.2s infinite;
+}
+
+.menu-accesos .efecto-brillo:not(.acceso-destacado)::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(244, 180, 0, 0.35) 50%, transparent 70%);
+}
+
+@keyframes acceso-brillo {
+  0%        { transform: translateX(-120%); }
+  20%, 100% { transform: translateX(120%); }
+}
+
+/* Latido: un anillo sale del botón y se desvanece cada ~3 s. */
+.efecto-latido::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid currentColor;
+  pointer-events: none;
+  opacity: 0;
+  animation: acceso-latido 3s cubic-bezier(0.23, 1, 0.32, 1) 0.8s infinite;
+}
+
+.barra-accesos .efecto-latido::before,
+.acceso-destacado.efecto-latido::before {
+  border-color: #F4B400;
+}
+
+@keyframes acceso-latido {
+  0%        { opacity: 0.7; transform: scale(1); }
+  50%, 100% { opacity: 0;   transform: scale(1.06, 1.25); }
+}
+
+/* Rebote: el icono da dos saltitos cada ~4 s. Usa "translate" para no pisar el hover. */
+.efecto-rebote .acceso-icono {
+  animation: acceso-rebote 4s cubic-bezier(0.23, 1, 0.32, 1) 1s infinite;
+}
+
+@keyframes acceso-rebote {
+  0%, 16%, 100% { translate: 0 0; }
+  4%            { translate: 0 -5px; }
+  8%            { translate: 0 0; }
+  12%           { translate: 0 -2px; }
+}
+
+/* Pulso: el botón crece un poco y vuelve, cada ~3 s. */
+.efecto-pulso {
+  animation: acceso-pulso 3s cubic-bezier(0.77, 0, 0.175, 1) 1s infinite;
+}
+
+@keyframes acceso-pulso {
+  0%, 30%, 100% { scale: 1; }
+  15%           { scale: 1.07; }
+}
+
+/* Sacudida: un meneo corto de "mírame", cada ~5 s. */
+.efecto-sacudida {
+  animation: acceso-sacudida 5s ease-in-out 1.5s infinite;
+}
+
+@keyframes acceso-sacudida {
+  0%, 14%, 100% { rotate: 0deg; }
+  2%            { rotate: -4deg; }
+  5%            { rotate: 4deg; }
+  8%            { rotate: -3deg; }
+  11%           { rotate: 2deg; }
+}
+
+/* Flotar: sube y baja suave todo el tiempo. */
+.efecto-flotar {
+  animation: acceso-flotar 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes acceso-flotar {
+  from { translate: 0 1px; }
+  to   { translate: 0 -2px; }
+}
+
+/* Resplandor: un halo amarillo aparece y se apaga detrás del botón. */
+.efecto-resplandor::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  background: #F4B400;
+  filter: blur(10px);
+  pointer-events: none;
+  opacity: 0;
+  animation: acceso-resplandor 3s ease-in-out infinite;
+}
+
+.efecto-resplandor:not(.acceso-destacado)::before { background: rgba(244, 180, 0, 0.6); }
+
+@keyframes acceso-resplandor {
+  0%, 100% { opacity: 0; }
+  50%      { opacity: 0.6; }
+}
+
+/* Giro: el icono da una vuelta completa cada ~5 s. */
+.efecto-giro .acceso-icono {
+  animation: acceso-giro 5s cubic-bezier(0.77, 0, 0.175, 1) 1s infinite;
+}
+
+@keyframes acceso-giro {
+  0%        { rotate: 0deg; }
+  18%, 100% { rotate: 360deg; }
+}
+
+/* Campana: el icono se balancea como una campana que suena, cada ~4 s. */
+.efecto-campana .acceso-icono {
+  transform-origin: 50% 10%;
+  animation: acceso-campana 4s ease-in-out 1s infinite;
+}
+
+@keyframes acceso-campana {
+  0%, 20%, 100% { rotate: 0deg; }
+  3%            { rotate: 16deg; }
+  7%            { rotate: -14deg; }
+  11%           { rotate: 10deg; }
+  15%           { rotate: -6deg; }
+}
+
+/* Pulso, sacudida y flotar animan el botón entero: se suman a la entrada en vez de reemplazarla. */
+.acceso-entra.efecto-pulso {
+  animation:
+    acceso-entra 320ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--i, 0) * 70ms + 150ms) backwards,
+    acceso-pulso 3s cubic-bezier(0.77, 0, 0.175, 1) 1s infinite;
+}
+
+.acceso-entra.efecto-sacudida {
+  animation:
+    acceso-entra 320ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--i, 0) * 70ms + 150ms) backwards,
+    acceso-sacudida 5s ease-in-out 1.5s infinite;
+}
+
+.acceso-entra.efecto-flotar {
+  animation:
+    acceso-entra 320ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--i, 0) * 70ms + 150ms) backwards,
+    acceso-flotar 2.6s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acceso,
+  .acceso-icono { transition: background-color 200ms ease, color 200ms ease; }
+  .acceso:hover,
+  .acceso:active,
+  .acceso:hover .acceso-icono { transform: none; }
+  .acceso-entra,
+  .efecto-brillo::after,
+  .efecto-latido::before,
+  .efecto-rebote .acceso-icono,
+  .efecto-pulso,
+  .efecto-sacudida,
+  .efecto-flotar,
+  .acceso-entra.efecto-pulso,
+  .acceso-entra.efecto-sacudida,
+  .acceso-entra.efecto-flotar,
+  .efecto-resplandor::before,
+  .efecto-giro .acceso-icono,
+  .efecto-campana .acceso-icono { animation: none; }
+}
