@@ -1,9 +1,11 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { filter, takeUntil } from 'rxjs/operators';
 import { SuppressImageWarningDirective } from '../../directives/suppress-image-warning.directive';
 import { ConfiguracionPublicaService } from '../../services/configuracion-publica.service';
+import { WebsocketService } from '../../services/websocket.service';
 
 interface NavSubItem {
   label: string;
@@ -122,6 +124,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('fila') private fila?: ElementRef<HTMLElement>;
   @ViewChild('barra') private barra?: ElementRef<HTMLElement>;
   private observador?: ResizeObserver;
+  private readonly websocket = inject(WebsocketService);
+  private readonly destroy$ = new Subject<void>();
 
   get navItems(): NavItem[] {
     return this.config.navItems?.length ? this.config.navItems : DEFAULT_HEADER_CONFIG.navItems;
@@ -168,11 +172,11 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     this.currentRoute = this.router.url;
     this.armarAccesos();
-    this.configPublica.get<SiteHeaderConfig>('site_header', DEFAULT_HEADER_CONFIG).subscribe(config => {
-      this.config = { ...DEFAULT_HEADER_CONFIG, ...config };
-      this.armarAccesos();
-      this.aplicarFavicon();
-    });
+    this.cargarConfig();
+    // Cuando se guarda el header en el panel, el sitio abierto se actualiza sin recargar.
+    this.websocket.on('configuracion:site_header:actualizada')
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.cargarConfig());
 
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
@@ -193,6 +197,18 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.observador?.disconnect();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private cargarConfig(): void {
+    this.configPublica.get<SiteHeaderConfig>('site_header', DEFAULT_HEADER_CONFIG)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(config => {
+        this.config = { ...DEFAULT_HEADER_CONFIG, ...config };
+        this.armarAccesos();
+        this.aplicarFavicon();
+      });
   }
 
   /**
