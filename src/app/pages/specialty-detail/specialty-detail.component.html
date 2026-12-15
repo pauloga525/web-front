@@ -9,7 +9,7 @@
     </div>
   </div>
 } @else if (specialty) {
-  <div class="ts-hero" [style.backgroundImage]="(specialty.imagenSecundaria || specialty.imagenHero || specialty.imagen) ? 'url(' + (specialty.imagenSecundaria || specialty.imagenHero || specialty.imagen) + ')' : ''">
+  <div class="ts-hero" [style.backgroundPosition]="'center ' + (specialty.encuadreBanner ?? 50) + '%'" [style.backgroundImage]="(specialty.imagenSecundaria || specialty.imagenHero || specialty.imagen) ? 'url(' + (specialty.imagenSecundaria || specialty.imagenHero || specialty.imagen) + ')' : ''">
     <div class="ts-overlay"></div>
     <div class="max-w-7xl mx-auto w-full px-4">
       <div class="relative z-10">
