@@ -35,6 +35,8 @@ export interface Especialidad {
   imagen?: string;
   imagenHero?: string;
   imagenSecundaria?: string;
+  /** Encuadre vertical del banner: 0 = arriba, 50 = centro, 100 = abajo. Se elige en el admin. */
+  encuadreBanner?: number;
   video_url?: string;
   videoUrl?: string;
   malla_curricular?: MallaAnio[];
